@@ -4,7 +4,7 @@ import { errorText } from '../../api/client';
 import { Alert } from '../../components/Alert';
 import { Field } from '../../components/Field';
 import { TextAreaField } from '../../components/TextAreaField';
-import { parseYouTubeId } from '../../lib/validation';
+import { parseYouTubeId, YOUTUBE_URL_FORMATS, youTubeWatchUrl } from '../../lib/validation';
 
 interface Props {
   groupId: string;
@@ -39,7 +39,7 @@ export function LessonForm({ groupId, lesson, nextPosition, onSaved, onCancel }:
     if (!Number.isInteger(pos) || pos < 1 || pos > 10000) next.position = 'Целое число от 1 до 10000.';
     const url = youtubeUrl.trim();
     const videoId = url ? parseYouTubeId(url) : null;
-    if (url && !videoId) next.youtubeUrl = 'Нужна ссылка на видео YouTube, например https://youtu.be/xxxxxxxxxxx';
+    if (url && !videoId) next.youtubeUrl = `Ссылка не распознана как видео YouTube. ${YOUTUBE_URL_FORMATS}`;
     setErrors(next);
     if (Object.keys(next).length > 0) {
       document.getElementById(`lesson-${Object.keys(next)[0]}`)?.focus();
@@ -57,7 +57,7 @@ export function LessonForm({ groupId, lesson, nextPosition, onSaved, onCancel }:
         examplePrompt: examplePrompt.trim(),
         task: task.trim(),
         // Сохраняем каноническую ссылку: её формат принимает проверка в базе.
-        youtubeUrl: videoId ? `https://www.youtube.com/watch?v=${videoId}` : null,
+        youtubeUrl: videoId ? youTubeWatchUrl(videoId) : null,
         published,
       };
       if (lesson) await updateLesson(lesson.id, input);
@@ -111,7 +111,7 @@ export function LessonForm({ groupId, lesson, nextPosition, onSaved, onCancel }:
         placeholder="https://www.youtube.com/watch?v=…"
         value={youtubeUrl}
         onChange={(e) => setYoutubeUrl(e.target.value)}
-        hint="Без ссылки ученики увидят «Видео скоро появится»."
+        hint="Видео будет встроено в урок. Без ссылки ученики увидят «Видео скоро появится»."
         error={errors.youtubeUrl}
       />
       <label className="checkbox" htmlFor="lesson-published">

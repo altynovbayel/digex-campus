@@ -1,5 +1,5 @@
 import { ExternalLink, PlayCircle } from 'lucide-react';
-import { parseYouTubeId } from '../lib/validation';
+import { parseYouTubeId, youTubeEmbedUrl, youTubeWatchUrl } from '../lib/validation';
 
 interface Props {
   url: string | null;
@@ -9,8 +9,10 @@ interface Props {
 }
 
 /**
- * Видео урока. Открывается на YouTube в новой вкладке — без встраивания и автозапуска.
- * Без ссылки — заглушка «Видео скоро появится» без кнопок.
+ * Видео урока: встроенный плеер YouTube внутри страницы.
+ * Адрес iframe собирается только из проверенного id ролика — исходная ссылка в iframe не попадает.
+ * Без автозапуска; стандартные элементы управления и полноэкранный режим.
+ * Без ссылки или с некорректной ссылкой — заглушка с пояснением вместо iframe.
  */
 export function VideoBlock({ url, title, note }: Props) {
   const id = url ? parseYouTubeId(url) : null;
@@ -27,13 +29,28 @@ export function VideoBlock({ url, title, note }: Props) {
   }
 
   return (
-    <div className="video video--placeholder video--link">
-      <PlayCircle size={44} aria-hidden="true" />
-      <p className="video__title">Видео к уроку на YouTube</p>
-      <a className="btn btn--primary" href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noreferrer noopener">
-        Смотреть на YouTube <ExternalLink size={16} aria-hidden="true" />
-        <span className="sr-only"> (откроется в новой вкладке)</span>
-      </a>
+    <div className="video-wrap">
+      <div className="video">
+        <iframe
+          // key: при смене ролика создаётся новый iframe, а не меняется src у старого (без записи в историю браузера).
+          key={id}
+          src={youTubeEmbedUrl(id)}
+          title={`Видео: ${title}`}
+          loading="lazy"
+          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+          allowFullScreen
+          // YouTube требует источник запроса (Referer) для встроенного плеера; без него ролик не запускается.
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      </div>
+      {/* Запасной путь: если владелец ролика запретил встраивание, плеер покажет ошибку. */}
+      <p className="video__fallback">
+        Не воспроизводится?{' '}
+        <a className="link" href={youTubeWatchUrl(id)} target="_blank" rel="noreferrer noopener">
+          Открыть на YouTube <ExternalLink size={14} aria-hidden="true" />
+          <span className="sr-only"> (откроется в новой вкладке)</span>
+        </a>
+      </p>
     </div>
   );
 }

@@ -6,12 +6,12 @@ import { PendingAction } from '../../components/PendingAction';
 import { VideoBlock } from '../../components/VideoBlock';
 import { courseInfo } from '../../data/course';
 import { ACCESS_DAYS } from '../../lib/access';
-import { parseYouTubeId } from '../../lib/validation';
+import { parseYouTubeId, YOUTUBE_URL_FORMATS } from '../../lib/validation';
 
 export function AdminSettingsPage() {
   const [videoUrl, setVideoUrl] = useState(courseInfo.introVideoUrl ?? '');
   const trimmed = videoUrl.trim();
-  const videoError = trimmed && !parseYouTubeId(trimmed) ? 'Не похоже на ссылку YouTube. Пример: https://youtu.be/xxxxxxxxxxx' : null;
+  const videoError = trimmed && !parseYouTubeId(trimmed) ? `Ссылка не распознана как видео YouTube. ${YOUTUBE_URL_FORMATS}` : null;
 
   return (
     <>
